@@ -8,7 +8,19 @@
             <input type="text" name="q" id="barangSearchInput" value="{{ request('q') }}" placeholder="Cari barang..."
                 autocomplete="off"
                 class="px-3 py-2 border border-gray-300 rounded-lg text-sm w-64 outline-none focus:ring-2 focus:ring-primary-600">
-            <div class="relative">
+                <div class="relative">
+                    <select name="jenis" id="barangJenisSelect"
+                        class="appearance-none pl-3 pr-11 py-2 border border-gray-300 rounded-lg text-sm outline-none bg-white">
+                        <option value="">Semua Jenis</option>
+                        <option value="Kertas" @selected(request('jenis')=='Kertas')>Kertas</option>
+                        <option value="Plastik" @selected(request('jenis')=='Plastik')>Plastik</option>
+                        <option value="Kaca" @selected(request('jenis')=='Kaca')>Kaca</option>
+                        <option value="Logam" @selected(request('jenis')=='Logam')>Logam</option>
+                        <option value="Lainnya" @selected(request('jenis')=='Lainnya')>Lainnya</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down absolute right-5 top-1/2 -translate-y-1/2 text-xs text-gray-400 pointer-events-none"></i>
+                </div>            
+                <div class="relative">
                 <select name="status" id="barangStatusSelect" class="appearance-none pl-3 pr-11 py-2 border border-gray-300 rounded-lg text-sm outline-none bg-white">
                     <option value="">Semua Status</option>
                     <option value="Tersedia" @selected(request('status')=='Tersedia')>Tersedia</option>
@@ -35,6 +47,7 @@
 (function () {
     const filterForm = document.getElementById('barangFilterForm');
     const searchInput = document.getElementById('barangSearchInput');
+    const jenisSelect = document.getElementById('barangJenisSelect');
     const statusSelect = document.getElementById('barangStatusSelect');
     const wrapper = document.getElementById('barangTableWrapper');
     const loadingIcon = document.getElementById('barangLoadingIcon');
@@ -45,6 +58,7 @@
     function currentParams(extra = {}) {
         const params = new URLSearchParams({
             q: searchInput.value.trim(),
+            jenis: jenisSelect.value,
             status: statusSelect.value,
             ...extra,
         });
@@ -77,6 +91,10 @@
     searchInput.addEventListener('input', function () {
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => loadTable(currentParams({ page: 1 })), 400);
+    });
+
+    jenisSelect.addEventListener('change', function () {
+        loadTable(currentParams({ page: 1 }));
     });
 
     statusSelect.addEventListener('change', function () {

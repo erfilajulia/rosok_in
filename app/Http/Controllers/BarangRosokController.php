@@ -19,10 +19,12 @@ class BarangRosokController extends Controller
             $query->where('status', $status);
         }
 
+        if ($jenis = $request->get('jenis')) {
+            $query->where('jenis_barang', $jenis);
+        }
+
         $barang = $query->latest('tanggal_masuk')->paginate(10)->withQueryString();
 
-        // Jika request AJAX, cukup kembalikan potongan HTML tabelnya saja
-        // supaya pencarian & filter tidak perlu reload seluruh halaman.
         if ($request->ajax() || $request->wantsJson()) {
             return view('barang._table', compact('barang'));
         }
